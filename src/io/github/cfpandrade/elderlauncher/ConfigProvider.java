@@ -10,6 +10,7 @@ import android.os.ParcelFileDescriptor;
 
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.util.List;
 
 /** How the installer hands files to the app: contacts.json, remote.json and photos/NAME.
@@ -47,8 +48,20 @@ public class ConfigProvider extends ContentProvider {
         if (p.size() == 1 && "contacts.json".equals(p.get(0))) return contacts(c);
         if (p.size() == 1 && "remote.json".equals(p.get(0))) return remote(c);
         if (p.size() == 2 && "photos".equals(p.get(0)) && p.get(1).matches("[A-Za-z0-9_-][A-Za-z0-9._-]*"))
-            return photo(c, p.get(1));
+            return inside(new File(folder(c), "photos"), p.get(1));
         throw new FileNotFoundException("not a configuration file: " + u);
+    }
+
+    /** The file NAME inside DIR, refusing any name that would end up anywhere else. */
+    private static File inside(File dir, String name) throws FileNotFoundException {
+        try {
+            String base = dir.getCanonicalPath();
+            String path = new File(base, name).getCanonicalPath();
+            if (path.startsWith(base + File.separator)) return new File(path);
+        } catch (IOException e) {
+            // falls through to the refusal below
+        }
+        throw new FileNotFoundException("not a configuration file: " + name);
     }
 
     @Override
