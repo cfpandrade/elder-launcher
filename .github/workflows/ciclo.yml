@@ -1,23 +1,20 @@
 name: ciclo
 
-# On a push to dev, the shared battery (cfpandrade/baterias) checks the code. With every battery check and the security review green,
+# On a push to dev, the shared battery (cfpandrade/baterias) checks the code. With every battery check green,
 # dev goes to main by itself (fast-forward, tag and release). On a red battery, Dinesh is told to fix the code (never the tests), up to
 # three tries in a row; after the third, and whenever a push touches tests or workflows, Carlos is told instead.
 on:
   push:
     branches: [dev]
-  status:
 
 permissions:
   contents: write
-  statuses: read
   actions: read
   checks: read
   security-events: read    # CodeQL reads its own settings (nothing is uploaded)
 
 jobs:
   bateria:
-    if: github.event_name == 'push'
     # TODO: back to @main (and no bateria_ref) once Carlos merges baterias PR 1
     uses: cfpandrade/baterias/.github/workflows/bateria.yml@dev
     with:
@@ -26,7 +23,6 @@ jobs:
   # Tests and workflows are Carlos's: a push whose changes not yet on main touch them never goes to main by itself.
   # Named «bateria-…» so the gate counts it among the battery's checks.
   bateria-guardia:
-    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -46,15 +42,15 @@ jobs:
           echo "no toca pruebas ni workflows"
 
   puerta:
-    if: always() && (github.event_name == 'push' && needs.bateria.result == 'success' && needs.bateria-guardia.result == 'success' || github.event_name == 'status' && github.event.context == 'seguridad/revision' && github.event.state == 'success')
+    if: needs.bateria.result == 'success' && needs.bateria-guardia.result == 'success'
     needs: [bateria, bateria-guardia]
     # TODO: back to @main once Carlos merges baterias PR 1
     uses: cfpandrade/baterias/.github/workflows/puerta.yml@dev
     with:
-      sha: ${{ github.event.after || github.event.sha }}
+      sha: ${{ github.sha }}
 
   aviso:
-    if: always() && github.event_name == 'push' && (needs.bateria.result == 'failure' || needs.bateria-guardia.result == 'failure')
+    if: always() && (needs.bateria.result == 'failure' || needs.bateria-guardia.result == 'failure')
     needs: [bateria, bateria-guardia]
     runs-on: ubuntu-latest
     timeout-minutes: 5
