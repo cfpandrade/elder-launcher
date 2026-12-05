@@ -91,4 +91,3 @@ jobs:
           fi
           curl -fsS -m 20 -X POST -H 'Content-Type: application/json' --data "$body" "$AVISO" >/dev/null
           echo "aviso enviado a $destino"
-# guard trial

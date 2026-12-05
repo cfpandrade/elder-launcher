@@ -12,7 +12,7 @@ It is managed by the family, not by the person using it. Nothing on the phone ca
 </p>
 <p align="center"><sub>Home, incoming call, message read aloud and "Trying to reach you". Screenshots from an Android 11 emulator, with made-up contacts.</sub></p>
 
-> **Status: 2.0.0.** This is the continuation of a launcher in daily use on a Xiaomi phone (MIUI 12.5, Android 11). This release has been tested end to end on an Android 11 emulator, including the installer and a control plane. Real WhatsApp calls need a real phone, and other brands are untested. Reports are welcome.
+> **Status: 2.1.0.** This is the continuation of a launcher in daily use on a Xiaomi phone (MIUI 12.5, Android 11). This release has been tested end to end on an Android 11 emulator, including the installer and a control plane. Real WhatsApp calls need a real phone, and other brands are untested. Reports are welcome.
 
 ## What it does
 
